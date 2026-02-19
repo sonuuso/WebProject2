@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>⚙️ Admin Panel</h2>
+                <div class="user-info">
+                    <span id="adminName">Admin</span>
+                    <button onclick="logout()" class="logout-btn">🚪 Logout</button>
+                </div>
+            </div>
+            <button class="nav-item active" onclick="showSection('dashboard')">
+                📈 Dashboard
+            </button>
+            <button class="nav-item" onclick="showSection('students')">
+                👨‍🎓 Manage Students
+            </button>
+            <button class="nav-item" onclick="showSection('upload')">
+                📤 Upload Marks
+            </button>
+            <button class="nav-item" onclick="showSection('materials')">
+                📚 Study Materials
+            </button>
+            <button class="nav-item" onclick="showSection('performance')">
+                📊 Overall Performance
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Overview -->
+            <div id="dashboard" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>Admin Dashboard Overview</h1>
+                    <p>Monitor and manage student performance and resources</p>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalStudents">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalMaterials">0</div>
+                        <div class="stat-label">Study Materials</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgPerformance">0%</div>
+                        <div class="stat-label">Avg Performance</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSubjects">5</div>
+                        <div class="stat-label">Total Subjects</div>
+                    </div>
+                </div>
+                
+                <!-- Performance Quick Overview -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h2>📊 Student Performance Overview</h2>
+                        <button onclick="loadDashboardPerformance()" style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="chart-container-small">
+                        <canvas id="dashboardPerformanceChart"></canvas>
+                    </div>
+                    
+                    <!-- Top Performers -->
+                    <div style="margin-top: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px;">🏆 Top 5 Performers</h3>
+                        <div id="topPerformers" style="display: grid; gap: 10px;">
+                            <div style="text-align: center; padding: 20px; color: #666; font-style: italic;">
+                                Loading performance data...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h2>📋 Recent Activity</h2>
+                        <button onclick="loadRecentActivities()" style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                    <div id="recentActivity" style="min-height: 100px;">
+                        <div style="text-align: center; padding: 20px; color: #666; font-style: italic;">
+                            Loading recent activities...
+                        </div>
+                    </div>
+                </div>                                                                                  
+                
+                <!-- Performance Summary Table -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h2>📝 Performance Summary</h2>
+                        <small style="color: #666;">Click on any student for details</small>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <table class="performance-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Overall %</th>
+                                    <th>Grade</th>
+                                    <th>Subjects</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="performanceSummary">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                                        Loading performance data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Management -->
+            <div id="students" class="dashboard-section">
+                <div class="section-header">
+                    <h1>👨‍🎓 Student Management</h1>
+                    <p>Add, edit, and manage student information</p>
+                </div>
+                
+                <div class="action-bar">
+                    <button onclick="showAddStudentForm()" class="btn-primary">➕ Add New Student</button>
+                </div>
+                
+                <!-- Add Student Form -->
+                <div id="addStudentForm" class="dashboard-card" style="display: none;">
+                    <h3>Add New Student</h3>
+                    <form onsubmit="addStudent(event)">
+                        <div class="form-group">
+                            <input type="text" id="studentName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="studentEmail" placeholder="Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="studentClass" placeholder="Class" required>
+                        </div>
+                        <div class="action-bar">
+                            <button type="submit" class="btn-primary">Add Student</button>
+                            <button type="button" onclick="hideAddStudentForm()" class="btn-secondary">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Students Table -->
+                <div class="dashboard-card">
+                    <div class="students-table">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Class</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Students will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Marks Section -->
+            <div id="upload" class="dashboard-section">
+                <div class="section-header">
+                    <h1>📤 Upload Student Marks</h1>
+                    <p>Upload Excel files containing student marks and performance data</p>
+                </div>
+                
+                <div class="dashboard-card">
+                    <form id="uploadMarksForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Select Subject:</label>
+                            <select id="subjectSelect" name="subject_id" required>
+                                <option value="">Select Subject</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Select Excel File (.xlsx, .xls, .csv):</label>
+                            <input type="file" id="excelFile" name="file" accept=".xlsx,.xls,.csv" required>
+                        </div>
+                        
+                        <div class="action-bar">
+                            <button type="submit" class="btn-primary">📤 Upload Marks</button>
+                            <button type="button" onclick="downloadTemplate()" class="btn-secondary">📋 Download Template</button>
+                        </div>
+                    </form>
+                    
+                    <div id="uploadPreview" style="margin-top: 20px;"></div>
+                    
+                    <div style="margin-top: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <h4>📝 Excel File Format:</h4>
+                        <p>Your Excel file should have these columns:</p>
+                        <ul>
+                            <li><strong>Email</strong> (required) - Student's email address</li>
+                            <li><strong>Score</strong> (required) - Marks scored (0-100)</li>
+                            <li><strong>Name</strong> (optional) - Student's name</li>
+                            <li><strong>Class</strong> (optional) - Student's class</li>
+                        </ul>
+                        <p><strong>Note:</strong> The system will match students by email address.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Study Materials Section -->
+            <div id="materials" class="dashboard-section">
+                <div class="section-header">
+                    <h1>📚 Study Materials Management</h1>
+                    <p>Upload and manage study materials for students</p>
+                </div>
+                
+                <!-- Add New Material Button -->
+                <div class="action-bar">
+                    <button onclick="showAddMaterialForm()" class="btn-primary">➕ Add New Material</button>
+                </div>
+                
+                <!-- Add Material Form -->
+                <div id="addMaterialForm" class="dashboard-card" style="display: none;">
+                    <h3>Add Study Material</h3>
+                    <form id="materialUploadForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Select Subject:</label>
+                            <select id="materialSubject" name="subject_id" required>
+                                <option value="">Select Subject</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Title:</label>
+                            <input type="text" id="materialTitle" name="title" placeholder="Enter material title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Description:</label>
+                            <textarea id="materialDescription" name="description" placeholder="Enter description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Upload File:</label>
+                            <div class="file-upload-area" onclick="document.getElementById('materialFile').click()" style="cursor: pointer;">
+                                <div style="font-size: 3em; margin-bottom: 10px;">📁</div>
+                                <h3>Click to browse files</h3>
+                                <p>Supported: PDF, DOC, DOCX, TXT, PPT, PPTX, XLS, XLSX</p>
+                                <input type="file" id="materialFile" name="file" class="file-input" 
+                                       accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.xls,.xlsx" required>
+                                <div id="fileName" style="margin-top: 10px; color: #667eea; font-size: 0.9em;"></div>
+                            </div>
+                        </div>
+
+                        <div class="action-bar">
+                            <button type="submit" class="btn-primary">📤 Upload Material</button>
+                            <button type="button" onclick="hideAddMaterialForm()" class="btn-secondary">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Materials Grid -->
+                <div class="materials-grid" id="materialsGrid">
+                    <!-- Study materials will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Overall Performance Section -->
+            <div id="performance" class="dashboard-section">
+                <div class="section-header">
+                    <h1>📊 Overall Students Performance</h1>
+                    <p>Monitor performance trends and student progress</p>
+                </div>
+                
+                <!-- Performance Chart -->
+                <div class="dashboard-card">
+                    <div class="chart-container">
+                        <canvas id="overallPerformanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Student Performance Overview -->
+                <div class="dashboard-card">
+                    <h3>Student Performance Overview</h3>
+                    <div class="performance-overview" id="performanceOverview">
+                        <!-- Student performance cards will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

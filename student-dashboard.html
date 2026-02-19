@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🎓 Student Portal</h2>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <button onclick="logout()" class="logout-btn">🚪 Logout</button>
+                </div>
+            </div>
+            <button class="nav-item active" onclick="showSection('performance')">
+                📊 My Performance
+            </button>
+            <button class="nav-item" onclick="showSection('materials')">
+                📚 Study Materials
+            </button>
+            <button class="nav-item" onclick="showSection('prediction')">
+                🔮 Performance Prediction
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Performance Section -->
+            <div id="performance" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>My Performance Dashboard</h1>
+                    <p>Track your academic progress and performance across all subjects</p>
+                    
+                    <!-- Refresh Button -->
+                    <div class="action-bar" style="margin-top: 15px;">
+                        <button onclick="loadPerformance()" id="refreshPerformanceBtn" 
+                                style="padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            🔄 Refresh Performance Data
+                        </button>
+                        <small style="color: #666; margin-left: 10px;">Click to see latest uploaded marks</small>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="stats-grid" id="performanceStats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="overallPercentage">-</div>
+                        <div class="stat-label">Overall Percentage</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="averageScore">-</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSubjects">-</div>
+                        <div class="stat-label">Total Subjects</div>
+                    </div>
+                </div>
+
+                <!-- Performance Chart with Reduced Width -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h2>📈 Subject-wise Performance Chart</h2>
+                        <small style="color: #666;">Showing all uploaded marks from Excel files</small>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 8px; font-size: 0.9em; color: #666;">
+                        <strong>💡 Tip:</strong> This chart shows all your marks uploaded via Excel. Click on any subject above for detailed analysis.
+                    </div>
+                </div>
+
+                <!-- Subject Performance List -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h2>📋 Detailed Subject Performance</h2>
+                        <small style="color: #666;">Click any subject for detailed analysis</small>
+                    </div>
+                    <div class="subject-list" id="subjectPerformanceList">
+                        <!-- Subjects will be loaded dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Excel Data Info -->
+                <div class="dashboard-card">
+                    <div class="section-title">
+                        <h3>📊 About Excel Uploaded Data</h3>
+                    </div>
+                    <div style="padding: 15px; background: #e7f3ff; border-radius: 8px;">
+                        <p><strong>Data Source:</strong> All performance data shown here comes from Excel files uploaded by your teacher.</p>
+                        <p><strong>What you see:</strong></p>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Marks for each subject</li>
+                            <li>Percentage calculations</li>
+                            <li>Grades based on your scores</li>
+                            <li>Class comparisons</li>
+                            <li>Personalized improvement tips</li>
+                        </ul>
+                        <p><strong>Last Updated:</strong> Data updates automatically when new Excel files are uploaded.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Study Materials Section -->
+            <div id="materials" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Study Materials</h1>
+                    <p>Access learning resources and materials for your subjects</p>
+                </div>
+                
+                <!-- Refresh Button -->
+                <div class="action-bar" style="margin-bottom: 20px;">
+                    <button onclick="loadStudyMaterials()" 
+                            style="padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                        🔄 Refresh Materials
+                    </button>
+                </div>
+                
+                <div class="materials-grid" id="materialsGrid">
+                    <!-- Study materials will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Performance Prediction Section - No Graphs -->
+            <div id="prediction" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Performance Prediction & Improvement Plan</h1>
+                    <p>AI-powered insights and personalized improvement recommendations based on your Excel data</p>
+                </div>
+
+                <!-- Refresh Button -->
+                <div class="action-bar" style="margin-bottom: 20px;">
+                    <button onclick="loadPerformancePrediction()" 
+                            style="padding: 8px 15px; background: #17a2b8; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                        🔄 Refresh Predictions
+                    </button>
+                    <small style="color: #666; margin-left: 10px;">Based on your uploaded marks</small>
+                </div>
+
+                <div class="prediction-section" id="predictionSection">
+                    <!-- Predictions will be loaded dynamically -->
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="improvement-tips">
+                        <h3>📈 Overall Improvement Strategy</h3>
+                        <ul>
+                            <li>Focus on subjects with lower confidence scores first</li>
+                            <li>Practice regularly using the provided study materials</li>
+                            <li>Set weekly goals for each subject and track progress</li>
+                            <li>Review previous assessments and learn from mistakes</li>
+                            <li>Maintain consistent study schedule for better results</li>
+                        </ul>
+                        <div style="margin-top: 15px; padding: 10px; background: #e7f3ff; border-radius: 8px;">
+                            <strong>📊 Note:</strong> Predictions are based on your Excel uploaded marks and may update when new marks are added.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/student.js"></script>
+</body>
+</html>
